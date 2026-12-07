@@ -178,7 +178,7 @@ Este projeto já inclui `vercel.json` e rotas serverless em `api/`.
 
 Rotas:
 - `GET /api/health`
-- `GET /api/status`
+- `GET /api/state` (tamb?m: `/api/status`)
 - `POST /api/chat` (testar IA / chat do painel)
 - `GET/POST /api/whatsapp-webhook` (webhook da WhatsApp Cloud API)
 
