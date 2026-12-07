@@ -70,6 +70,15 @@
     convoList: $('convoList'),
     convoCount: $('convoCount'),
 
+    cloudBox: $('cloudBox'),
+    cloudStatusLine: $('cloudStatusLine'),
+    cloudWebhookUrl: $('cloudWebhookUrl'),
+    btnCopyWebhook: $('btnCopyWebhook'),
+    cloudHelp: $('cloudHelp'),
+    cloudGuideCard: $('cloudGuideCard'),
+    pcGuideCard: $('pcGuideCard'),
+    waSubtitle: $('waSubtitle'),
+
     serverUrl: $('serverUrl'),
     aiBaseUrl: $('aiBaseUrl'),
     aiModel: $('aiModel'),
@@ -186,21 +195,44 @@
     return Boolean(getServerUrl());
   }
 
+  function isCloudMode() {
+    return Boolean(
+      state.server.ok &&
+      (state.server.data?.config?.vercel === true || state.server.data?.state?.status === 'cloud')
+    );
+  }
+
+  function getWebhookUrl() {
+    const base = getServerUrl();
+    if (!base) {
+      const origin = window.location.origin;
+      if (origin && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+        return origin.replace(/\/+$/, '') + '/api/whatsapp-webhook';
+      }
+      return '';
+    }
+    return base + '/api/whatsapp-webhook';
+  }
+
   function getModeLabel() {
+    if (isCloudMode()) return 'nuvem (sem PC)';
     return isServerMode() ? 'servidor' : 'direto no app';
   }
 
   function updateModeUI() {
     const mode = getModeLabel();
     el.chatModeLabel.textContent = `Modo: ${mode}`;
+    const cloud = isCloudMode();
     el.statusPillText.textContent = isServerMode()
-      ? (state.server.ok ? 'Servidor conectado' : 'Servidor configurado')
+      ? (state.server.ok ? (cloud ? 'Vercel conectada (sem PC)' : 'Servidor conectado') : 'Servidor configurado')
       : 'Modo local (IA direta)';
 
     el.statusDot.className = 'status-dot ' + (isServerMode() ? (state.server.ok ? 'online' : 'warn') : '');
-    el.chatSubtitle.textContent = isServerMode()
-      ? 'Conectado ao servidor do bot. As mensagens usam a IA configurada no servidor.'
-      : 'Modo direto no celular: as respostas usam a chave/modelo salvos em Ajustes (sem WhatsApp).';
+    el.chatSubtitle.textContent = cloud
+      ? 'Conectado à Vercel. O chat usa a IA do servidor. Para responder WhatsApp automático, configure a Cloud API no Meta (aba WhatsApp Bot).'
+      : (isServerMode()
+        ? 'Conectado ao servidor do bot. As mensagens usam a IA configurada no servidor.'
+        : 'Modo direto no celular: as respostas usam a chave/modelo salvos em Ajustes (sem WhatsApp).');
   }
 
   // -----------------------------
@@ -519,15 +551,25 @@
   function renderServerState() {
     const data = state.server.data;
     const wa = data?.state || null;
+    const cloud = Boolean(data?.config?.vercel === true || wa?.status === 'cloud');
+    const cloudConfigured = Boolean(data?.config?.cloudApiConfigured || wa?.cloudApiConfigured);
 
     el.waLastUpdate.textContent = state.server.lastCheckedAt
       ? new Date(state.server.lastCheckedAt).toLocaleString('pt-BR')
       : '—';
 
+    // Webhook URL (útil no modo cloud)
+    if (el.cloudWebhookUrl) {
+      const webhookUrl = getWebhookUrl();
+      el.cloudWebhookUrl.value = webhookUrl || '';
+      el.cloudWebhookUrl.placeholder = webhookUrl ? '' : 'Abra o app pela Vercel para ver a URL do webhook';
+    }
+
     if (!getServerUrl()) {
-      setConnStatus('warn', 'Servidor não configurado', 'Defina a URL do servidor em Ajustes para ver o status do WhatsApp.');
+      setConnStatus('warn', 'Servidor não configurado', 'Defina a URL do servidor em Ajustes (ou abra o app pela Vercel) para ativar o modo sem computador.');
       el.waStatusBadge.textContent = 'sem servidor';
       el.waStatusBadge.className = 'badge warn';
+      if (el.cloudBox) el.cloudBox.style.display = 'none';
       el.pairingCode.textContent = '— — — — — — — —';
       el.pairingHelp.textContent = 'Configure o servidor para ver o código de pareamento.';
       if (el.btnRequestPairing) el.btnRequestPairing.disabled = true;
@@ -537,6 +579,8 @@
       el.waReceived.textContent = '0';
       el.waReplied.textContent = '0';
       el.qrBox.style.display = 'none';
+      if (el.cloudGuideCard) el.cloudGuideCard.style.display = '';
+      if (el.pcGuideCard) el.pcGuideCard.style.display = '';
       renderConversations([]);
       return;
     }
@@ -545,6 +589,7 @@
       setConnStatus('err', 'Sem conexão com o servidor', state.server.error || 'Não foi possível conectar.');
       el.waStatusBadge.textContent = 'offline';
       el.waStatusBadge.className = 'badge err';
+      if (el.cloudBox) el.cloudBox.style.display = 'none';
       el.pairingCode.textContent = '— — — — — — — —';
       el.pairingHelp.textContent = 'Verifique se o bot está rodando no PC e se a URL está correta.';
       if (el.btnRequestPairing) el.btnRequestPairing.disabled = true;
@@ -554,9 +599,67 @@
       el.waReceived.textContent = '0';
       el.waReplied.textContent = '0';
       el.qrBox.style.display = 'none';
+      if (el.cloudGuideCard) el.cloudGuideCard.style.display = '';
+      if (el.pcGuideCard) el.pcGuideCard.style.display = '';
       renderConversations([]);
       return;
     }
+
+    // -----------------
+    // CLOUD MODE (Vercel + WhatsApp Cloud API) - sem computador
+    // -----------------
+    if (cloud) {
+      const aiOk = Boolean(data?.ai?.hasApiKey);
+      if (cloudConfigured) {
+        setConnStatus('ok', 'Modo sem computador ativo', 'A Vercel está online. Quando o webhook da Meta estiver configurado, o bot responde no WhatsApp automaticamente.');
+        el.waStatusBadge.textContent = 'cloud ativo';
+        el.waStatusBadge.className = 'badge ok';
+      } else {
+        setConnStatus('warn', 'Vercel online (falta configurar WhatsApp)', 'O painel e o chat IA funcionam aqui. Para responder no WhatsApp sem computador, configure a WhatsApp Cloud API (Meta) e o webhook.');
+        el.waStatusBadge.textContent = 'configurar cloud';
+        el.waStatusBadge.className = 'badge warn';
+      }
+
+      if (el.cloudBox) el.cloudBox.style.display = 'block';
+      if (el.cloudStatusLine) {
+        const parts = [];
+        parts.push(aiOk ? '✅ IA configurada' : '⚠️ IA sem chave (configure OPENAI_API_KEY na Vercel)');
+        parts.push(cloudConfigured ? '✅ WhatsApp Cloud API configurada' : '⚠️ WhatsApp Cloud API faltando (WHATSAPP_TOKEN / PHONE_NUMBER_ID / VERIFY_TOKEN)');
+        el.cloudStatusLine.textContent = parts.join(' • ');
+        el.cloudStatusLine.className = 'cloud-status-line ' + (cloudConfigured && aiOk ? 'ok' : 'warn');
+      }
+      if (el.cloudHelp) {
+        el.cloudHelp.textContent = cloudConfigured
+          ? 'Webhook pronto. No Meta for Developers, confirme a URL e o VERIFY_TOKEN e assine o evento messages.'
+          : 'Cole esta URL no Meta for Developers (WhatsApp > Configuração > Webhook). Use o mesmo WHATSAPP_VERIFY_TOKEN que você colocou na Vercel.';
+      }
+
+      // Esconde controles do modo PC/WhatsApp Web
+      if (el.pairingBox) el.pairingBox.style.display = 'none';
+      if (el.pairRequestBox) el.pairRequestBox.style.display = 'none';
+      el.qrBox.style.display = 'none';
+      if (el.btnRequestPairing) el.btnRequestPairing.disabled = true;
+      if (el.pairNumberInput) el.pairNumberInput.disabled = true;
+
+      // Mostra guia cloud e esconde guia PC por padrão
+      if (el.cloudGuideCard) el.cloudGuideCard.style.display = '';
+      if (el.pcGuideCard) el.pcGuideCard.style.display = 'none';
+
+      el.waMe.textContent = cloudConfigured ? 'WhatsApp Cloud API (Meta)' : 'Aguardando configuração';
+      el.waReceived.textContent = '—';
+      el.waReplied.textContent = '—';
+      renderConversations([]);
+      return;
+    }
+
+    // -----------------
+    // PC/VPS MODE (WhatsApp Web / QR / pairing code)
+    // -----------------
+    if (el.cloudBox) el.cloudBox.style.display = 'none';
+    if (el.pairingBox) el.pairingBox.style.display = '';
+    if (el.pairRequestBox) el.pairRequestBox.style.display = '';
+    if (el.cloudGuideCard) el.cloudGuideCard.style.display = '';
+    if (el.pcGuideCard) el.pcGuideCard.style.display = '';
 
     const status = wa?.status || 'desconhecido';
     const statusMap = {
@@ -567,7 +670,7 @@
       starting: { badge: 'iniciando', cls: 'warn', title: 'Iniciando...', desc: 'O bot está iniciando o WhatsApp Web.' },
       disconnected: { badge: 'desconectado', cls: 'err', title: 'Desconectado', desc: `Motivo: ${wa?.disconnectedReason || 'desconhecido'}.` },
       auth_failure: { badge: 'falha auth', cls: 'err', title: 'Falha na autenticação', desc: wa?.lastError || 'Não foi possível autenticar.' },
-      cloud: { badge: 'modo cloud', cls: 'warn', title: 'Rodando na nuvem (Vercel)', desc: 'O painel e o chat IA funcionam aqui. Mas a conexão contínua do WhatsApp Web precisa rodar em um PC/VPS (processo Node). Use este painel para testar a IA ou conecte ao servidor do bot em Ajustes.' },
+      cloud: { badge: 'modo cloud', cls: 'warn', title: 'Rodando na nuvem (Vercel)', desc: 'Use a configuração Cloud API para operar sem computador.' },
     };
 
     const meta = statusMap[status] || { badge: status, cls: 'warn', title: 'Status: ' + status, desc: 'Aguardando atualização.' };
@@ -581,16 +684,14 @@
     }
 
     const connectedWa = status === 'ready' || status === 'authenticated';
-    const cloudMode = status === 'cloud';
     const serverAvailable = Boolean(getServerUrl() && state.server.ok);
-    const canPair = serverAvailable && !connectedWa && !cloudMode;
+    const canPair = serverAvailable && !connectedWa;
     if (el.btnRequestPairing) el.btnRequestPairing.disabled = !canPair;
     if (el.pairNumberInput) el.pairNumberInput.disabled = !canPair;
     if (el.pairRequestHelp && connectedWa) {
       el.pairRequestHelp.textContent = 'WhatsApp já conectado. Para parear outro número, desconecte a sessão no servidor e reinicie o bot.';
-    }
-    if (el.pairRequestHelp && cloudMode) {
-      el.pairRequestHelp.textContent = 'Este servidor está no modo nuvem (Vercel): chat IA funciona, mas pareamento do WhatsApp precisa de um bot rodando no PC/VPS. Coloque a URL do servidor do bot em Ajustes.';
+    } else if (el.pairRequestHelp) {
+      el.pairRequestHelp.textContent = 'Funciona quando o bot está rodando no servidor/PC e aguardando conexão.';
     }
 
     // Pairing code
@@ -828,6 +929,25 @@
     });
 
     // WhatsApp
+    if (el.btnCopyWebhook) {
+      el.btnCopyWebhook.addEventListener('click', async () => {
+        const url = (el.cloudWebhookUrl && el.cloudWebhookUrl.value) || getWebhookUrl();
+        if (!url) { showToast('Abra o app pela Vercel para copiar a URL do webhook.'); return; }
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('URL do webhook copiada!');
+        } catch {
+          try {
+            el.cloudWebhookUrl.focus();
+            el.cloudWebhookUrl.select();
+            document.execCommand('copy');
+            showToast('URL do webhook copiada!');
+          } catch {
+            showToast('Não foi possível copiar automaticamente. Copie manualmente.');
+          }
+        }
+      });
+    }
     el.btnRefreshStatus.addEventListener('click', async () => {
       el.btnRefreshStatus.disabled = true;
       try {

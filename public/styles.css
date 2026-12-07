@@ -1170,3 +1170,39 @@ code {
     font-size: 1.45rem;
   }
 }
+
+/* Cloud mode box */
+.cloud-box {
+  background: rgba(83, 189, 235, 0.06);
+  border: 1px solid rgba(83, 189, 235, 0.18);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cloud-status-line {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+}
+.cloud-status-line.ok { color: #b9f6ca; background: rgba(37,211,102,0.08); }
+.cloud-status-line.warn { color: #ffe7a3; background: rgba(247,201,72,0.08); }
+.cloud-webhook { display: flex; flex-direction: column; gap: 8px; }
+.cloud-webhook-label { font-size: 0.82rem; color: var(--text-muted); }
+.cloud-webhook input[readonly] {
+  width: 100%;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+.cloud-webhook .pair-request-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+@media (max-width: 700px) {
+  .cloud-webhook .pair-request-row { grid-template-columns: 1fr; }
+}

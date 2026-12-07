@@ -111,13 +111,13 @@
           </div>
         </section>
 
-        <!-- WHATSAPP TAB -->
+                <!-- WHATSAPP TAB -->
         <section class="tab-panel" id="tab-whatsapp">
           <header class="panel-header">
             <div>
               <p class="panel-eyebrow">Conexão</p>
               <h1 class="panel-title">WhatsApp Bot</h1>
-              <p class="panel-subtitle">Conecte o bot ao WhatsApp usando <strong>código de pareamento</strong> (sem escanear QR). Essa área fala com o servidor do bot.</p>
+              <p class="panel-subtitle" id="waSubtitle">Escolha um modo: <strong>Sem PC (Cloud API)</strong> para funcionar 24h pela Vercel, ou <strong>PC/VPS</strong> para parear seu WhatsApp pessoal por código.</p>
             </div>
             <div class="panel-header-actions">
               <button class="btn btn-ghost" id="btnRefreshStatus" title="Atualizar status">
@@ -130,7 +130,7 @@
           <div class="wa-grid">
             <div class="card card-connection">
               <div class="card-header">
-                <h2>Status da conexão</h2>
+                <h2>Status</h2>
                 <span class="badge" id="waStatusBadge">desconhecido</span>
               </div>
 
@@ -148,6 +148,19 @@
                     <div class="conn-title" id="connTitle">Aguardando servidor...</div>
                     <div class="conn-desc" id="connDesc">Configure a URL do servidor em Ajustes e toque em Atualizar.</div>
                   </div>
+                </div>
+
+                <div class="cloud-box" id="cloudBox" style="display:none;">
+                  <div class="pairing-label">Modo sem computador (Cloud API)</div>
+                  <div class="cloud-status-line" id="cloudStatusLine">Verificando configuração...</div>
+                  <div class="cloud-webhook">
+                    <label class="cloud-webhook-label" for="cloudWebhookUrl">URL do webhook (cole no Meta)</label>
+                    <div class="pair-request-row">
+                      <input id="cloudWebhookUrl" type="text" readonly />
+                      <button class="btn btn-ghost" id="btnCopyWebhook" type="button">Copiar</button>
+                    </div>
+                  </div>
+                  <p class="help" id="cloudHelp">Configure o webhook no Meta for Developers para o bot responder no WhatsApp automaticamente.</p>
                 </div>
 
                 <div class="pairing-box" id="pairingBox">
@@ -185,35 +198,75 @@
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="cloudGuideCard">
               <div class="card-header">
-                <h2>Como conectar sem QR</h2>
+                <h2>Sem computador (recomendado)</h2>
+                <span class="badge ok">Vercel + Meta</span>
               </div>
               <div class="steps">
                 <div class="step">
                   <div class="step-num">1</div>
                   <div class="step-body">
-                    <strong>Configure o número</strong>
-                    <p>No arquivo <code>.env</code> do bot (PC), defina <code>WA_PAIRING_NUMBER=55SEUNUMERO</code>.</p>
+                    <strong>Abra o painel na Vercel</strong>
+                    <p>Use o link do projeto na Vercel (ou este app). Assim o bot fica online 24h sem PC.</p>
                   </div>
                 </div>
                 <div class="step">
                   <div class="step-num">2</div>
                   <div class="step-body">
-                    <strong>Inicie o bot</strong>
-                    <p>Rode <code>npm start</code> no PC. O código de pareamento vai aparecer no terminal e aqui no painel.</p>
+                    <strong>Configure a IA na Vercel</strong>
+                    <p>No projeto da Vercel, adicione <code>OPENAI_API_KEY</code> (e opcionalmente <code>OPENAI_MODEL</code>). Depois faça redeploy.</p>
                   </div>
                 </div>
                 <div class="step">
                   <div class="step-num">3</div>
                   <div class="step-body">
-                    <strong>Digite o código no WhatsApp</strong>
-                    <p>No celular: <em>Aparelhos conectados &gt; Conectar um aparelho &gt; Conectar com número de telefone</em>.</p>
+                    <strong>Conecte o WhatsApp (Meta Cloud API)</strong>
+                    <p>No <em>Meta for Developers</em>, crie/abra o app WhatsApp, pegue o <code>Token</code> e o <code>Phone Number ID</code> e coloque na Vercel (<code>WHATSAPP_TOKEN</code>, <code>WHATSAPP_PHONE_NUMBER_ID</code>, <code>WHATSAPP_VERIFY_TOKEN</code>).</p>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">4</div>
+                  <div class="step-body">
+                    <strong>Configure o webhook</strong>
+                    <p>No Meta WhatsApp &gt; Configuração, cole a URL do webhook mostrada aqui e o mesmo <code>VERIFY TOKEN</code>. Assine o campo <strong>messages</strong>.</p>
                   </div>
                 </div>
               </div>
               <div class="card-note">
-                <strong>Importante:</strong> o bot do WhatsApp (conexão real) roda no servidor/PC. Este app no celular é o painel/controle e também um chat de teste da IA.
+                <strong>Vantagem:</strong> não precisa de QR, não precisa de computador ligado e funciona na Vercel grátis (com limites). É a melhor opção quando "o rapaz não tem computador".
+              </div>
+            </div>
+
+            <div class="card" id="pcGuideCard">
+              <div class="card-header">
+                <h2>Modo PC/VPS (WhatsApp pessoal por código)</h2>
+              </div>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num">1</div>
+                  <div class="step-body">
+                    <strong>Inicie o bot no PC/VPS</strong>
+                    <p>Rode <code>npm install</code> e <code>npm start</code> no servidor. O WhatsApp Web precisa ficar rodando.</p>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">2</div>
+                  <div class="step-body">
+                    <strong>Aponte o app para o servidor</strong>
+                    <p>Em Ajustes, coloque a URL (ex.: <code>http://IP-DO-PC:3000</code>) e salve.</p>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">3</div>
+                  <div class="step-body">
+                    <strong>Gere o código pelo celular</strong>
+                    <p>Digite o número acima e toque em <strong>Gerar código</strong>. No WhatsApp: <em>Aparelhos conectados &gt; Conectar com número de telefone</em>.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card-note">
+                <strong>Observação:</strong> esse modo usa seu WhatsApp pessoal via WhatsApp Web, mas precisa de um computador/VPS ligado.
               </div>
             </div>
 
@@ -229,7 +282,7 @@
           </div>
         </section>
 
-        <!-- SETTINGS TAB -->
+<!-- SETTINGS TAB -->
         <section class="tab-panel" id="tab-settings">
           <header class="panel-header">
             <div>
