@@ -8,6 +8,11 @@ export default function handler(req, res) {
   const model = getEnv('OPENAI_MODEL', 'gpt-4o-mini');
   const botName = getEnv('BOT_NAME', 'Assistente');
 
+  const waToken = Boolean(getEnv('WHATSAPP_TOKEN', '') || getEnv('WHATSAPP_ACCESS_TOKEN', ''));
+  const waPhoneId = Boolean(getEnv('WHATSAPP_PHONE_NUMBER_ID', ''));
+  const waVerify = Boolean(getEnv('WHATSAPP_VERIFY_TOKEN', ''));
+  const cloudApiConfigured = waToken && waPhoneId && waVerify;
+
   json(res, 200, {
     ok: true,
     state: {
@@ -24,7 +29,10 @@ export default function handler(req, res) {
         lastMessageAt: null,
         lastReplyAt: null,
       },
-      note: 'Deploy na Vercel: o painel e a API de chat funcionam aqui. A conexão contínua do WhatsApp Web precisa rodar em um servidor Node (PC/VPS).',
+      note: cloudApiConfigured
+        ? 'Modo Vercel ativo: API de chat e webhook da WhatsApp Cloud API configurados. O pareamento por QR não é usado nesse modo.'
+        : 'Deploy na Vercel: o painel e a API de chat funcionam aqui. Para responder WhatsApp sem computador, configure a WhatsApp Cloud API (Meta) e o webhook /api/whatsapp-webhook.',
+      cloudApiConfigured,
     },
     ai: {
       baseURL,
@@ -37,10 +45,11 @@ export default function handler(req, res) {
       baseURL,
       hasApiKey,
       respondGroups: false,
-      triggerPrefix: '',
+      triggerPrefix: getEnv('TRIGGER_PREFIX', ''),
       pairingNumber: '',
       serverPort: null,
       vercel: true,
+      cloudApiConfigured,
     },
     conversations: { chats: 0, messages: 0 },
   });
