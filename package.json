@@ -4,7 +4,6 @@
   "private": true,
   "description": "Agente de respostas com IA para WhatsApp (WhatsApp Web + API compatível com OpenAI) + painel mobile/APK.",
   "type": "module",
-  "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",

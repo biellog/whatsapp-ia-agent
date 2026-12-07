@@ -6,5 +6,6 @@
     "api/*.js": {
       "maxDuration": 10
     }
-  }
+  },
+  "framework": null
 }
