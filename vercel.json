@@ -1,7 +1,7 @@
 {
   "installCommand": "npm install --ignore-scripts",
-  "buildCommand": "node -e \"console.log('static build')\"",
-  "outputDirectory": "public",
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "outputDirectory": "dist",
   "functions": {
     "api/*.js": {
       "maxDuration": 10

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
@@ -85,7 +85,7 @@
           <div class="chat-shell">
             <div class="chat-messages" id="chatMessages" aria-live="polite">
               <div class="chat-empty" id="chatEmpty">
-                <div class="chat-empty-icon">✦</div>
+                <div class="chat-empty-icon">âœ¦</div>
                 <h2>Seu agente de IA</h2>
                 <p>Envie uma mensagem para testar. No modo <strong>Servidor</strong>, o chat usa o backend do bot. No modo <strong>Direto</strong>, usa a chave configurada no app.</p>
                 <div class="quick-prompts">
@@ -165,7 +165,7 @@
 
                 <div class="pairing-box" id="pairingBox">
                   <div class="pairing-label">Código de pareamento</div>
-                  <div class="pairing-code" id="pairingCode">— — — — — — — —</div>
+                  <div class="pairing-code" id="pairingCode">â€” â€” â€” â€” â€” â€” â€” â€”</div>
                   <div class="pairing-help" id="pairingHelp">
                     Quando o bot pedir pareamento, o código aparece aqui.
                   </div>
@@ -190,15 +190,15 @@
                 </div>
 
                 <div class="info-list">
-                  <div class="info-row"><span>Conta</span><strong id="waMe">—</strong></div>
-                  <div class="info-row"><span>Última atualização</span><strong id="waLastUpdate">—</strong></div>
+                  <div class="info-row"><span>Conta</span><strong id="waMe">â€”</strong></div>
+                  <div class="info-row"><span>Ãšltima atualização</span><strong id="waLastUpdate">â€”</strong></div>
                   <div class="info-row"><span>Mensagens recebidas</span><strong id="waReceived">0</strong></div>
                   <div class="info-row"><span>Respostas enviadas</span><strong id="waReplied">0</strong></div>
                 </div>
               </div>
             </div>
 
-            <div class="card" id="cloudGuideCard">
+                        <div class="card" id="cloudGuideCard">
               <div class="card-header">
                 <h2>Sem computador (recomendado)</h2>
                 <span class="badge ok">Vercel + Meta</span>
@@ -229,7 +229,7 @@
                   <div class="step-num">4</div>
                   <div class="step-body">
                     <strong>Configure o webhook</strong>
-                    <p>No Meta WhatsApp &gt; Configuração, cole a URL do webhook mostrada aqui e o mesmo <code>VERIFY TOKEN</code>. Assine o campo <strong>messages</strong>.</p>
+                    <p>No Meta WhatsApp &gt; Configuração, cole a URL do webhook mostrada aqui e o mesmo <code>VERIFY_TOKEN</code>. Assine o campo <strong>messages</strong>.</p>
                   </div>
                 </div>
               </div>
@@ -270,7 +270,7 @@
               </div>
             </div>
 
-            <div class="card card-conversations">
+<div class="card card-conversations">
               <div class="card-header">
                 <h2>Conversas recentes</h2>
                 <span class="muted small" id="convoCount">0</span>
@@ -288,19 +288,19 @@
             <div>
               <p class="panel-eyebrow">Configuração</p>
               <h1 class="panel-title">Ajustes</h1>
-              <p class="panel-subtitle">Essas configurações são salvas neste aparelho. O modo "Servidor" usa o bot rodando no PC.</p>
+              <p class="panel-subtitle">Essas configurações são salvas neste aparelho. Para modo sem computador, o padrão já usa a Vercel.</p>
             </div>
           </header>
 
           <div class="settings-grid">
             <div class="card">
               <div class="card-header">
-                <h2>Conexão com o servidor</h2>
+                <h2>Conexão com servidor / Vercel</h2>
               </div>
               <div class="form-group">
-                <label for="serverUrl">URL do servidor do bot</label>
+                <label for="serverUrl">URL do servidor / Vercel</label>
                 <input id="serverUrl" type="url" placeholder="https://whatsapp-ia-agent-alpha.vercel.app" autocomplete="off" />
-                <p class="help">Ex.: <code>http://SEU-IP-DO-PC:3000</code>. Deixe vazio para usar modo direto (sem painel do WhatsApp).</p>
+                <p class="help">Deixe vazio para usar a URL padrão da Vercel (sem computador). Só preencha se for usar um servidor PC/VPS próprio (ex.: <code>http://SEU-IP:3000</code>).</p>
               </div>
               <div class="form-row">
                 <button class="btn btn-primary" id="btnSaveSettings">Salvar ajustes</button>
@@ -344,7 +344,7 @@
                 <p><strong>Este app funciona de 2 jeitos:</strong></p>
                 <ul class="about-list">
                   <li><strong>Modo Servidor:</strong> conecta no bot rodando no seu PC/VPS. Mostra status do WhatsApp, código de pareamento e conversas.</li>
-                  <li><strong>Modo Direto:</strong> conversa com a IA direto pelo app (sem WhatsApp). Útil para testar o agente no celular.</li>
+                  <li><strong>Modo Direto:</strong> conversa com a IA direto pelo app (sem WhatsApp). Ãštil para testar o agente no celular.</li>
                 </ul>
                 <p class="help" style="margin-top:12px;">Para o WhatsApp responder automaticamente, o bot Node.js precisa estar rodando em algum lugar (PC ou servidor). O app no celular é o painel/controle.</p>
               </div>
@@ -373,6 +373,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-    <script src="./app.js"></script>
+    <script src="./panel.js"></script>
   </body>
 </html>
+
