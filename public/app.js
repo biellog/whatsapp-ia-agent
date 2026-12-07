@@ -7,6 +7,9 @@
   const STORAGE_KEY = 'whatsapp-ia-agent-settings-v1';
   const CHAT_KEY = 'whatsapp-ia-agent-chat-v1';
 
+  // URL padrão do deploy na Vercel (modo sem computador). Pode ser alterada em Ajustes.
+  const DEFAULT_CLOUD_URL = 'https://whatsapp-ia-agent-alpha.vercel.app';
+
   const DEFAULT_SETTINGS = {
     serverUrl: '',
     aiBaseUrl: 'https://api.openai.com/v1',
@@ -188,7 +191,9 @@
         return origin;
       }
     }
-    return '';
+
+    // Fallback para APK/capacitor/file://: usa o deploy na Vercel (modo sem computador).
+    return normalizeServerUrl(DEFAULT_CLOUD_URL);
   }
 
   function isServerMode() {
