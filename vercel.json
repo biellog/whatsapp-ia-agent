@@ -1,4 +1,4 @@
-﻿{
+{
   "installCommand": "npm install --ignore-scripts",
   "buildCommand": "node -e \"console.log('static build')\"",
   "outputDirectory": "public",
