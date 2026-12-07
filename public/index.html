@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b141a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>WhatsApp IA Agent</title>
+    <meta name="description" content="Painel e chat do agente de IA para WhatsApp." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-bg"></div>
+
+    <div class="app" id="app">
+      <!-- Sidebar / header brand -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" width="28" height="28">
+              <path d="M12 2C6.48 2 2 6.02 2 10.98c0 2.82 1.45 5.33 3.72 6.96V22l3.4-1.87c.92.25 1.88.39 2.88.39 5.52 0 10-4.02 10-8.98S17.52 2 12 2Z" fill="currentColor" opacity=".18"/>
+              <path d="M12 3.2c-4.86 0-8.8 3.58-8.8 8c0 2.47 1.23 4.67 3.16 6.12l.36.27v2.04l2.08-1.14.43.1c.89.22 1.82.33 2.77.33 4.86 0 8.8-3.58 8.8-8s-3.94-8-8.8-8Z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M8.3 9.2h7.4M8.3 12.5h4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">WhatsApp IA</div>
+            <div class="brand-sub">Agente no celular</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Navegação principal">
+          <button class="nav-btn active" data-tab="chat">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4.2 3.15A.5.5 0 0 1 4 18.75V16.4A2.5 2.5 0 0 1 4 13.5v-7Z" stroke="currentColor" stroke-width="1.5"/></svg>
+            </span>
+            <span class="nav-label">Chat IA</span>
+          </button>
+          <button class="nav-btn" data-tab="whatsapp">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3.5 20l4.43-1.07A8.5 8.5 0 1 0 12 3Z" stroke="currentColor" stroke-width="1.5"/><path d="M9.2 8.7c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.3.5c-.1.2-.3.4-.1.7.2.4.9 1.4 2 2.2 1.3 1 1.7.9 2 .7l.6-.7c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.5.4 0 .2.1 1-.3 1.6-.4.7-1.3 1.1-2.1 1.1-.8 0-1.6-.2-3.2-.9-2.2-1-3.7-3.3-3.8-3.5-.1-.2-.9-1.2-.9-2.3 0-1.1.5-1.7.7-2Z" fill="currentColor" opacity=".9"/></svg>
+            </span>
+            <span class="nav-label">WhatsApp</span>
+          </button>
+          <button class="nav-btn" data-tab="settings">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.5"/><path d="M18.5 12a6.5 6.5 0 0 0-.1-1l2-1.5-1.5-2.6-2.3.7a6.7 6.7 0 0 0-1.7-1l-.3-2.4h-3l-.3 2.4c-.6.2-1.2.6-1.7 1l-2.3-.7L5.8 9.5l2 1.5a6.7 6.7 0 0 0 0 2l-2 1.5 1.5 2.6 2.3-.7c.5.4 1.1.8 1.7 1l.3 2.4h3l.3-2.4c.6-.2 1.2-.6 1.7-1l2.3.7 1.5-2.6-2-1.5c.1-.3.1-.7.1-1Z" stroke="currentColor" stroke-width="1.2" opacity=".9"/></svg>
+            </span>
+            <span class="nav-label">Ajustes</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="status-pill" id="statusPill">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusPillText">Modo local</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <!-- CHAT TAB -->
+        <section class="tab-panel active" id="tab-chat">
+          <header class="panel-header">
+            <div>
+              <p class="panel-eyebrow">Assistente</p>
+              <h1 class="panel-title">Chat com a IA</h1>
+              <p class="panel-subtitle" id="chatSubtitle">Teste o agente direto no celular. As respostas usam as configurações salvas em Ajustes.</p>
+            </div>
+            <div class="panel-header-actions">
+              <button class="btn btn-ghost" id="btnClearChat" title="Limpar conversa">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M4 7h16M9 7V5h6v2M7 7l1 12h8l1-12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span class="btn-text">Limpar</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="chat-shell">
+            <div class="chat-messages" id="chatMessages" aria-live="polite">
+              <div class="chat-empty" id="chatEmpty">
+                <div class="chat-empty-icon">✦</div>
+                <h2>Seu agente de IA</h2>
+                <p>Envie uma mensagem para testar. No modo <strong>Servidor</strong>, o chat usa o backend do bot. No modo <strong>Direto</strong>, usa a chave configurada no app.</p>
+                <div class="quick-prompts">
+                  <button class="chip" data-prompt="Olá! Quem é você e como pode me ajudar?">Quem é você?</button>
+                  <button class="chip" data-prompt="Responda como um atendente simpático: quais são os horários de atendimento?">Simular atendimento</button>
+                  <button class="chip" data-prompt="Me dê 3 dicas para responder clientes no WhatsApp com rapidez.">Dicas de atendimento</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="chat-composer">
+              <div class="composer-box">
+                <textarea id="chatInput" rows="1" placeholder="Digite uma mensagem..." aria-label="Mensagem"></textarea>
+                <button class="btn-send" id="btnSend" aria-label="Enviar">
+                  <svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M4 12 20 4l-4 16-4.5-6L20 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="composer-meta">
+                <span id="chatModeLabel">Modo: local</span>
+                <span id="chatStatus" class="muted"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WHATSAPP TAB -->
+        <section class="tab-panel" id="tab-whatsapp">
+          <header class="panel-header">
+            <div>
+              <p class="panel-eyebrow">Conexão</p>
+              <h1 class="panel-title">WhatsApp Bot</h1>
+              <p class="panel-subtitle">Conecte o bot ao WhatsApp usando <strong>código de pareamento</strong> (sem escanear QR). Essa área fala com o servidor do bot.</p>
+            </div>
+            <div class="panel-header-actions">
+              <button class="btn btn-ghost" id="btnRefreshStatus" title="Atualizar status">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span class="btn-text">Atualizar</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="wa-grid">
+            <div class="card card-connection">
+              <div class="card-header">
+                <h2>Status da conexão</h2>
+                <span class="badge" id="waStatusBadge">desconhecido</span>
+              </div>
+
+              <div class="connection-body">
+                <div class="connection-indicator">
+                  <div class="conn-ring" id="connRing">
+                    <div class="conn-ring-inner">
+                      <svg viewBox="0 0 24 24" fill="none" width="34" height="34" aria-hidden="true">
+                        <path d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3.5 20l4.43-1.07A8.5 8.5 0 1 0 12 3Z" stroke="currentColor" stroke-width="1.4"/>
+                        <path d="M9.2 8.7c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.3.5c-.1.2-.3.4-.1.7.2.4.9 1.4 2 2.2 1.3 1 1.7.9 2 .7l.6-.7c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.5.4 0 .2.1 1-.3 1.6-.4.7-1.3 1.1-2.1 1.1-.8 0-1.6-.2-3.2-.9-2.2-1-3.7-3.3-3.8-3.5-.1-.2-.9-1.2-.9-2.3 0-1.1.5-1.7.7-2Z" fill="currentColor" opacity=".85"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="conn-info">
+                    <div class="conn-title" id="connTitle">Aguardando servidor...</div>
+                    <div class="conn-desc" id="connDesc">Configure a URL do servidor em Ajustes e toque em Atualizar.</div>
+                  </div>
+                </div>
+
+                <div class="pairing-box" id="pairingBox">
+                  <div class="pairing-label">Código de pareamento</div>
+                  <div class="pairing-code" id="pairingCode">— — — — — — — —</div>
+                  <div class="pairing-help" id="pairingHelp">
+                    Quando o bot pedir pareamento, o código aparece aqui.
+                  </div>
+                </div>
+
+                <div class="pair-request" id="pairRequestBox">
+                  <div class="pairing-label">Conectar pelo celular (sem QR)</div>
+                  <p class="pair-request-text">Digite o número do WhatsApp que vai receber o bot e toque em gerar código.</p>
+                  <div class="pair-request-row">
+                    <input id="pairNumberInput" type="tel" inputmode="numeric" placeholder="55 + DDD + número (ex.: 5511999999999)" autocomplete="tel" />
+                    <button class="btn btn-primary" id="btnRequestPairing">Gerar código</button>
+                  </div>
+                  <p class="help" id="pairRequestHelp">Funciona quando o bot está rodando no servidor/PC e aguardando conexão.</p>
+                </div>
+
+                <div class="qr-box" id="qrBox" style="display:none;">
+                  <div class="pairing-label">QR Code (fallback)</div>
+                  <div id="qrCanvasWrap" class="qr-canvas-wrap">
+                    <canvas id="qrCanvas" width="240" height="240"></canvas>
+                  </div>
+                  <div class="pairing-help">Se o código de pareamento não aparecer, escaneie este QR no WhatsApp.</div>
+                </div>
+
+                <div class="info-list">
+                  <div class="info-row"><span>Conta</span><strong id="waMe">—</strong></div>
+                  <div class="info-row"><span>Última atualização</span><strong id="waLastUpdate">—</strong></div>
+                  <div class="info-row"><span>Mensagens recebidas</span><strong id="waReceived">0</strong></div>
+                  <div class="info-row"><span>Respostas enviadas</span><strong id="waReplied">0</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Como conectar sem QR</h2>
+              </div>
+              <div class="steps">
+                <div class="step">
+                  <div class="step-num">1</div>
+                  <div class="step-body">
+                    <strong>Configure o número</strong>
+                    <p>No arquivo <code>.env</code> do bot (PC), defina <code>WA_PAIRING_NUMBER=55SEUNUMERO</code>.</p>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">2</div>
+                  <div class="step-body">
+                    <strong>Inicie o bot</strong>
+                    <p>Rode <code>npm start</code> no PC. O código de pareamento vai aparecer no terminal e aqui no painel.</p>
+                  </div>
+                </div>
+                <div class="step">
+                  <div class="step-num">3</div>
+                  <div class="step-body">
+                    <strong>Digite o código no WhatsApp</strong>
+                    <p>No celular: <em>Aparelhos conectados &gt; Conectar um aparelho &gt; Conectar com número de telefone</em>.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card-note">
+                <strong>Importante:</strong> o bot do WhatsApp (conexão real) roda no servidor/PC. Este app no celular é o painel/controle e também um chat de teste da IA.
+              </div>
+            </div>
+
+            <div class="card card-conversations">
+              <div class="card-header">
+                <h2>Conversas recentes</h2>
+                <span class="muted small" id="convoCount">0</span>
+              </div>
+              <div class="convo-list" id="convoList">
+                <div class="empty-state small">Nenhuma conversa ainda.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section class="tab-panel" id="tab-settings">
+          <header class="panel-header">
+            <div>
+              <p class="panel-eyebrow">Configuração</p>
+              <h1 class="panel-title">Ajustes</h1>
+              <p class="panel-subtitle">Essas configurações são salvas neste aparelho. O modo "Servidor" usa o bot rodando no PC.</p>
+            </div>
+          </header>
+
+          <div class="settings-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>Conexão com o servidor</h2>
+              </div>
+              <div class="form-group">
+                <label for="serverUrl">URL do servidor do bot</label>
+                <input id="serverUrl" type="url" placeholder="http://192.168.0.10:3000" autocomplete="off" />
+                <p class="help">Ex.: <code>http://SEU-IP-DO-PC:3000</code>. Deixe vazio para usar modo direto (sem painel do WhatsApp).</p>
+              </div>
+              <div class="form-row">
+                <button class="btn btn-primary" id="btnSaveSettings">Salvar ajustes</button>
+                <button class="btn btn-ghost" id="btnTestServer">Testar conexão</button>
+              </div>
+              <div id="serverTestResult" class="test-result" aria-live="polite"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>IA (modo direto no app)</h2>
+              </div>
+              <div class="form-group">
+                <label for="aiBaseUrl">Base URL da API</label>
+                <input id="aiBaseUrl" type="url" placeholder="https://api.openai.com/v1" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="aiModel">Modelo</label>
+                <input id="aiModel" type="text" placeholder="gpt-4o-mini" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="aiKey">Chave da API (fica só neste aparelho)</label>
+                <input id="aiKey" type="password" placeholder="sk-..." autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="botName">Nome do agente</label>
+                <input id="botName" type="text" placeholder="Assistente" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="systemPrompt">Prompt do agente (personalidade/regras)</label>
+                <textarea id="systemPrompt" rows="6" placeholder="Ex.: Você é o atendente da minha loja..."></textarea>
+              </div>
+              <p class="help">Usado no <strong>modo direto</strong>. No modo servidor, o bot usa o <code>.env</code> do servidor.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Sobre o APK / app</h2>
+              </div>
+              <div class="about-box">
+                <p><strong>Este app funciona de 2 jeitos:</strong></p>
+                <ul class="about-list">
+                  <li><strong>Modo Servidor:</strong> conecta no bot rodando no seu PC/VPS. Mostra status do WhatsApp, código de pareamento e conversas.</li>
+                  <li><strong>Modo Direto:</strong> conversa com a IA direto pelo app (sem WhatsApp). Útil para testar o agente no celular.</li>
+                </ul>
+                <p class="help" style="margin-top:12px;">Para o WhatsApp responder automaticamente, o bot Node.js precisa estar rodando em algum lugar (PC ou servidor). O app no celular é o painel/controle.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Mobile bottom nav -->
+      <nav class="bottom-nav" aria-label="Navegação mobile">
+        <button class="bottom-nav-btn active" data-tab="chat">
+          <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4.2 3.15A.5.5 0 0 1 4 18.75V16.4A2.5 2.5 0 0 1 4 13.5v-7Z" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Chat</span>
+        </button>
+        <button class="bottom-nav-btn" data-tab="whatsapp">
+          <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 3a8.5 8.5 0 0 0-7.4 12.7L3.5 20l4.43-1.07A8.5 8.5 0 1 0 12 3Z" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>WhatsApp</span>
+        </button>
+        <button class="bottom-nav-btn" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.5"/><path d="M18.5 12a6.5 6.5 0 0 0-.1-1l2-1.5-1.5-2.6-2.3.7a6.7 6.7 0 0 0-1.7-1l-.3-2.4h-3l-.3 2.4c-.6.2-1.2.6-1.7 1l-2.3-.7L5.8 9.5l2 1.5a6.7 6.7 0 0 0 0 2l-2 1.5 1.5 2.6 2.3-.7c.5.4 1.1.8 1.7 1l.3 2.4h3l.3-2.4c.6-.2 1.2-.6 1.7-1l2.3.7 1.5-2.6-2-1.5c.1-.3.1-.7.1-1Z" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

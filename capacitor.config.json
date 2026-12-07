@@ -1,0 +1,10 @@
+{
+  "appId": "com.whatsappia.agent",
+  "appName": "WhatsApp IA Agent",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}

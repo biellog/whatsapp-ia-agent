@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Sessão do WhatsApp (contém dados de login)
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Dados locais (histórico de conversas)
+data/
+
+# Logs e lixo
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+.vercel
